@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pompa Hesabı</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef1f4;--surface:#fff;--ink:#16202a;--mute:#5b6874;--line:#cfd6dd;--in:#fff3a8;--in-line:#d9b800;--accent:#0f5f8c;--res:#0f5f8c;--res-ink:#fff;--warn:#a43a00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171d;--surface:#1a232c;--ink:#e8edf1;--mute:#97a4af;--line:#2f3b46;--in:#4a4310;--in-line:#b39b00;--accent:#6bb8e6;--res:#6bb8e6;--res-ink:#0b1a24;--warn:#ff9a62}}
+:root[data-theme="dark"]{--bg:#11171d;--surface:#1a232c;--ink:#e8edf1;--mute:#97a4af;--line:#2f3b46;--in:#4a4310;--in-line:#b39b00;--accent:#6bb8e6;--res:#6bb8e6;--res-ink:#0b1a24;--warn:#ff9a62}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+section{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px}
+h2{font-size:16px;margin:0 0 12px;font-weight:600}
+.row{display:grid;grid-template-columns:1fr 120px 52px;gap:8px;align-items:center;margin:0 0 8px}
+.row label{color:var(--ink)}
+.row .u{color:var(--mute);font-size:13px}
+input,select{width:100%;font:inherit;font-variant-numeric:tabular-nums;padding:6px 8px;border:1px solid var(--in-line);background:var(--in);color:var(--ink);border-radius:4px;text-align:right}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.calc{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.calc:last-child{border-bottom:0}
+.calc span:first-child{color:var(--mute)}
+.ok{color:var(--accent)} .bad{color:var(--warn)}
+.result{margin-top:16px;background:var(--res);color:var(--res-ink);border-radius:6px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.result .k{font-size:13px;opacity:.85}
+.result .v{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.result .big .v{font-size:44px}
+.note{color:var(--mute);font-size:13px;margin-top:12px}
+.act{margin-top:14px}
+button{font:inherit;font-weight:600;background:var(--accent);color:var(--res-ink);border:0;border-radius:4px;padding:10px 18px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Pompa hesabı</h1>
+<p class="sub">Sarı alanları doldurun. Manometrik yükü, pompa verimini ve standart pompa gücünü sonuç kutusu gösterir.</p>
+
+<div class="grid">
+<section>
+<h2>Kuyu ve debi</h2>
+<div class="row"><label for="kot">Giriş boru kotu</label><input id="kot" type="number" step="any" value="194.88"><span class="u">m</span></div>
+<div class="row"><label for="dsy">Dinamik su seviyesi</label><input id="dsy" type="number" step="any" value="140.8"><span class="u">m</span></div>
+<div class="row"><label for="gbs">Giriş basıncı</label><input id="gbs" type="number" step="any" value="3"><span class="u">m</span></div>
+<div class="row"><label for="q">Debi</label><input id="q" type="number" step="any" value="20"><span class="u">lt/sn</span></div>
+<div class="calc"><span>Önerilen çap (150·√Q)</span><span id="dre"></span></div>
+</section>
+
+<section>
+<h2>1. boru hattı</h2>
+<div class="row"><label for="d1">Seçilen çap</label><input id="d1" type="number" step="any" value="225"><span class="u">mm</span></div>
+<div class="row"><label for="e1">Et kalınlığı</label><input id="e1" type="number" step="any" value="14.7"><span class="u">mm</span></div>
+<div class="row"><label for="c1">Boru tipi</label><select id="c1"></select><span class="u" id="cv1"></span></div>
+<div class="row"><label for="l1">Boy L</label><input id="l1" type="number" step="any" value="730"><span class="u">m</span></div>
+<div class="calc"><span>İç çap</span><span id="di1"></span></div>
+<div class="calc"><span>J (m/m)</span><span id="j1"></span></div>
+<div class="calc"><span>Hız V (0,6 – 1,5 m/sn)</span><span id="v1"></span></div>
+<div class="calc"><span>J · L</span><span id="jl1"></span></div>
+</section>
+
+<section>
+<h2>2. boru hattı (bilgi amaçlı)</h2>
+<div class="row"><label for="d2">Dış çap</label><input id="d2" type="number" step="any" value="200"><span class="u">mm</span></div>
+<div class="row"><label for="e2">Et kalınlığı</label><input id="e2" type="number" step="any" value="14.7"><span class="u">mm</span></div>
+<div class="row"><label for="c2">Boru tipi</label><select id="c2"></select><span class="u" id="cv2"></span></div>
+<div class="row"><label for="l2">Boy L</label><input id="l2" type="number" step="any" value="0"><span class="u">m</span></div>
+<div class="calc"><span>İç çap</span><span id="di2"></span></div>
+<div class="calc"><span>J (m/m)</span><span id="j2"></span></div>
+<div class="calc"><span>Hız V (0,6 – 1,5 m/sn)</span><span id="v2"></span></div>
+<div class="calc"><span>JL2 (aşağıya elle girin)</span><span id="jl2"></span></div>
+</section>
+
+<section>
+<h2>Ekstra yük kayıpları (varsa)</h2>
+<div class="row"><label for="x2">JL2</label><input class="x" id="x2" type="number" step="any" value="0"><span class="u">m</span></div>
+<div class="row"><label for="x3">JL3</label><input class="x" id="x3" type="number" step="any" value="0"><span class="u">m</span></div>
+<div class="row"><label for="x4">JL4</label><input class="x" id="x4" type="number" step="any" value="0"><span class="u">m</span></div>
+<div class="row"><label for="x5">JL5</label><input class="x" id="x5" type="number" step="any" value="0"><span class="u">m</span></div>
+<div class="row"><label for="x6">JL6</label><input class="x" id="x6" type="number" step="any" value="0"><span class="u">m</span></div>
+<div class="row"><label for="x7">JL7</label><input class="x" id="x7" type="number" step="any" value="0"><span class="u">m</span></div>
+<div class="calc"><span>Toplam ekstra kayıp</span><span id="xt"></span></div>
+</section>
+</div>
+
+<div class="result" aria-live="polite">
+<div><div class="k">Manometrik yükseklik Hm</div><div class="v" id="hm"></div></div>
+<div><div class="k">Pompa verimi</div><div class="v" id="eta"></div></div>
+<div><div class="k">Hesaplanan güç Nm</div><div class="v" id="nm"></div></div>
+<div><div class="k">Marj katsayısı n</div><div class="v" id="n"></div></div>
+<div><div class="k">Marjlı güç</div><div class="v" id="nmn"></div></div>
+<div class="big"><div class="k">Seçilecek standart pompa gücü</div><div class="v" id="kw"></div></div>
+</div>
+
+<div class="act"><button id="wd" type="button">Word raporu indir</button></div>
+<p class="note">Formüller: Hm = kot − dinamik seviye + J·L + giriş basıncı + ekstra kayıp · J = (Q / (0,2786·C·D<sup>2,63</sup>))<sup>1/0,54</sup> · Nm = 9,81·Q·Hm / verim. C katsayısı seçilen boru tipine göre Excel’deki tablodan alınır. Debi 101 lt/sn ve üzerinde verim 0,78 alınmıştır. Standart güç, marjlı gücü karşılayan bir sonraki değerdir.</p>
+</main>
+
+<script>
+var ETA=[[2,.05],[3.1,.5],[4.1,.55],[5.1,.59],[6.6,.61],[8.1,.63],[10.1,.65],[12.6,.66],[16,.67],[18,.68],[21,.69],[24,.7],[27,.71],[36,.72],[41,.73],[51,.74],[64,.75],[81,.76],[91,.77],[101,.78]];
+var MARJ=[[0,1.5],[7.5,1.25],[22,1.15],[55,1.1]];
+var STD=[[0,2.2],[2.2,3],[3,3.5],[3.5,4],[4,4.5],[4.5,5.5],[5.5,7.5],[7.5,9.2],[9.2,11],[11,15],[15,18],[18,22],[22,26],[26,30],[30,37],[37,45],[45,55],[55,66],[66,70],[70,75],[75,80],[80,92],[92,95],[95,110],[110,132],[132,160],[160,185],[185,200],[200,1000]];
+function look(t,x){var r=null;for(var i=0;i<t.length;i++){if(t[i][0]<=x)r=t[i][1];}return r}
+function $(id){return document.getElementById(id)}
+function v(id){var x=parseFloat($(id).value);return isNaN(x)?0:x}
+function f(x,d){return isFinite(x)?x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d}):"–"}
+function pipe(D,e,C,Q){var di=D-2*e;var J=di>0&&C>0?Math.pow(Q/(0.2786*C*Math.pow(di/1000,2.63)),1/0.54):NaN;var V=di>0?Q*4/(Math.PI*Math.pow(di/1000,2)):NaN;return{di:di,J:J,V:V}}
+function vcls(V){return (V>=0.6&&V<=1.5)?"ok":"bad"}
+function calc(){
+var Q=v("q")/1000;
+$("cv1").textContent="C="+v("c1");$("cv2").textContent="C="+v("c2");
+var dr=150*Math.sqrt(Q);
+$("dre").textContent=f(dr,1)+" cm ("+f(dr*10,0)+" mm) < seçilen çap";
+var p1=pipe(v("d1"),v("e1"),v("c1"),Q),jl1=p1.J*v("l1");
+$("di1").textContent=f(p1.di,1)+" mm";
+$("j1").textContent=f(p1.J,6);
+$("v1").textContent=f(p1.V,2)+" m/sn";$("v1").className=vcls(p1.V);
+$("jl1").textContent=f(jl1,2)+" m";
+var p2=pipe(v("d2"),v("e2"),v("c2"),Q),jl2=p2.J*v("l2");
+$("di2").textContent=f(p2.di,1)+" mm";
+$("j2").textContent=f(p2.J,6);
+$("v2").textContent=f(p2.V,2)+" m/sn";$("v2").className=vcls(p2.V);
+$("jl2").textContent=f(jl2,2)+" m";
+var xt=0;document.querySelectorAll(".x").forEach(function(el){xt+=parseFloat(el.value)||0});
+$("xt").textContent=f(xt,2)+" m";
+var hm=Math.round((v("kot")-v("dsy")+jl1+v("gbs")+xt)*100)/100;
+var eta=look(ETA,v("q"));if(eta===null)eta=ETA[0][1];
+var nm=9.81*Q*hm/eta;
+var n=look(MARJ,nm);if(n===null)n=1.5;
+var nn=nm*n;
+var kw=look(STD,nn);
+$("hm").textContent=f(hm,2)+" m";
+$("eta").textContent=f(eta,2);
+$("nm").textContent=f(nm,2)+" kW";
+$("n").textContent=f(n,2);
+$("nmn").textContent=f(nn,2)+" kW";
+$("kw").textContent=nn>0&&kw!==null?f(kw,1)+" kW":"–";
+window.R={kot:v("kot"),dsy:v("dsy"),gbs:v("gbs"),q:v("q"),Q:Q,D:v("d1"),e:v("e1"),C:v("c1"),L:v("l1"),tip:$("c1").options[$("c1").selectedIndex].text,dr:dr,di:p1.di,J:p1.J,V:p1.V,jl:jl1,xt:xt,hm:hm,eta:eta,nm:nm,n:n,nn:nn,kw:(nn>0&&kw!==null)?kw:null};
+}
+var BORU=[["CTP",150],["ÇELİK",118],["FONT",95],["AÇB",141],["BETON",130],["PVC",150],["HDPE",149],["DUKTİL",130]];
+["c1","c2"].forEach(function(id){var s=$(id);BORU.forEach(function(b){var o=document.createElement("option");o.value=b[1];o.textContent=b[0];if(b[0]==="HDPE")o.selected=true;s.appendChild(o)})});
+document.querySelectorAll("input,select").forEach(function(el){el.addEventListener("input",calc);el.addEventListener("change",calc)});
+function rapor(){var d=window.R;if(!d)return;
+var T=function(a){return '<table>'+a.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table>'};
+var S=function(h,a){return '<h3>'+h+'</h3><p class=f>'+a+'</p>'};
+var kw=d.kw===null?'–':f(d.kw,1)+' kW';
+var nf=function(x){return f(x,x%1?1:0)};
+var ix=function(t,x){var r=-1;for(var i=0;i<t.length;i++){if(t[i][0]<=x)r=i}return r};
+var rg=function(t,x,k){return t.map(function(r,i){return [i<t.length-1?nf(r[0])+' ≤ '+x+' < '+nf(t[i+1][0]):nf(r[0])+' ve üzeri',k<0?nf(r[1]):f(r[1],k)]})};
+var G=function(t,rows,u){return '<table><tr><td><b>'+t[0]+'</b></td><td><b>'+t[1]+'</b></td></tr>'+rows.map(function(r,i){var s=i===u?" style='background:#fff3a8;font-weight:bold'":'';return '<tr><td'+s+'>'+r[0]+'</td><td'+s+'>'+r[1]+'</td></tr>'}).join('')+'</table>'};
+var h='<html><head><meta charset=utf-8><title>Pompa Hesap Raporu</title><style>body{font-family:Arial;font-size:11pt}h1{color:#0f5f8c}h2{color:#0f5f8c}table{border-collapse:collapse}td{border:1px solid #999;padding:4px 8px}.f{font-family:Consolas;background:#eaf2f8;padding:4px}</style></head><body>'
++'<h1>Pompa Gücü Hesap Raporu</h1><p>Tarih: '+new Date().toLocaleString('tr-TR')+'</p>'
++'<h2>1. Girdi verileri</h2>'+T([['Giriş boru kotu',f(d.kot,2)+' m'],['Dinamik su seviyesi',f(d.dsy,2)+' m'],['Giriş basıncı',f(d.gbs,2)+' m'],['Debi',f(d.q,2)+' lt/sn'],['Boru tipi / C',d.tip+' / '+f(d.C,0)],['Dış çap D',f(d.D,1)+' mm'],['Et kalınlığı e',f(d.e,1)+' mm'],['Boru boyu L',f(d.L,0)+' m'],['Ekstra yük kayıpları',f(d.xt,2)+' m']])
++'<h2>2. Hesap adımları</h2>'
++S('Debi','Q = Q(lt/sn) / 1000<br>Q = '+f(d.q,2)+' / 1000 = '+f(d.Q,4)+' m³/sn')
++S('Önerilen çap','D(öneri) = 150 × √Q = 150 × √'+f(d.Q,4)+' = '+f(d.dr,1)+' cm = '+f(d.dr*10,0)+' mm')
++S('İç çap','Diç = D − 2 × e = '+f(d.D,1)+' − 2 × '+f(d.e,1)+' = '+f(d.di,1)+' mm')
++S('Birim yük kaybı J (Hazen-Williams)','J = [ Q / (0,2786 × C × Diç^2,63) ] ^ (1/0,54)<br>J = '+f(d.J,6)+' m/m')
++S('Hız','V = 4 × Q / (π × Diç²) = '+f(d.V,2)+' m/sn')
++S('Hat kaybı','JL = J × L = '+f(d.J,6)+' × '+f(d.L,0)+' = '+f(d.jl,2)+' m')
++S('Manometrik yükseklik','Hm = (Kot − DSY) + JL + Pg + ΣJLx<br>Hm = ('+f(d.kot,2)+' − '+f(d.dsy,2)+') + '+f(d.jl,2)+' + '+f(d.gbs,2)+' + '+f(d.xt,2)+' = '+f(d.hm,2)+' m')
++S('Pompa verimi','Debiye göre tablodan η = '+f(d.eta,2))
++S('Hesaplanan güç','Nm = 9,81 × Q × Hm / η<br>Nm = 9,81 × '+f(d.Q,4)+' × '+f(d.hm,2)+' / '+f(d.eta,2)+' = '+f(d.nm,2)+' kW')
++S('Marjlı güç','Nn = Nm × n = '+f(d.nm,2)+' × '+f(d.n,2)+' = '+f(d.nn,2)+' kW')
++'<h2>3. Sonuç</h2>'+T([['Manometrik yükseklik Hm',f(d.hm,2)+' m'],['Pompa verimi',f(d.eta,2)],['Hesaplanan güç Nm',f(d.nm,2)+' kW'],['Marj katsayısı n',f(d.n,2)],['Marjlı güç Nn',f(d.nn,2)+' kW'],['<b>Seçilecek standart pompa gücü</b>','<b>'+kw+'</b>']])
++'<h2>4. Kullanılan tablolar</h2><p>Sarı işaretli satırlar bu hesapta kullanılan değerlerdir.</p>'
++'<h3>4.1 Boru tipine göre Hazen-Williams C katsayısı</h3>'+G(['Boru tipi','C'],BORU.map(function(b){return [b[0],f(b[1],0)]}),BORU.map(function(b){return b[0]}).indexOf(d.tip))
++'<h3>4.2 Debiye göre pompa verimi</h3>'+G(['Debi (lt/sn)','Verim η'],rg(ETA,'Q',2),ix(ETA,d.q))
++'<h3>4.3 Hesaplanan güçe göre marj katsayısı</h3>'+G(['Nm (kW)','n'],rg(MARJ,'Nm',2),ix(MARJ,d.nm))
++'<h3>4.4 Standart motor güçleri</h3>'+G(['Marjlı güç Nn (kW)','Seçilecek güç (kW)'],rg(STD,'Nn',-1),ix(STD,d.nn))
++'<p>Not: Debi 101 lt/sn ve üzerinde pompa verimi 0,78 alınmıştır. Hesapta yalnızca 1. boru hattının kaybı manometrik yüksekliğe eklenir; başka kayıplar ekstra yük kaybı olarak girilmelidir.</p>'
++'</body></html>';
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download='Pompa_Hesap_Raporu.doc';document.body.appendChild(a);a.click();document.body.removeChild(a);}
+$('wd').addEventListener('click',rapor);
+calc();
+</script>
+</body>
+</html>
